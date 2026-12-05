@@ -1,0 +1,249 @@
+@import "tailwindcss";
+
+/* Apple-style system: SF typography, quiet surfaces, one accent, system status colors. */
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
+
+  --color-bg: #f5f5f7;
+  --color-card: #ffffff;
+  --color-elevated: #ffffff;
+  --color-fill: rgba(118, 118, 128, 0.12);
+  --color-fill-2: rgba(118, 118, 128, 0.08);
+  --color-label: #1d1d1f;
+  --color-secondary: #6e6e73;
+  --color-tertiary: #86868b;
+  --color-separator: rgba(60, 60, 67, 0.12);
+  --color-accent: #0071e3;
+  --color-accent-hover: #0077ed;
+  --color-accent-soft: rgba(0, 113, 227, 0.1);
+  --color-green: #248a3d;
+  --color-green-soft: rgba(52, 199, 89, 0.14);
+  --color-orange: #c93400;
+  --color-orange-soft: rgba(255, 149, 0, 0.16);
+  --color-red: #d70015;
+  --color-red-soft: rgba(255, 59, 48, 0.12);
+  --color-purple: #8944ab;
+  --color-purple-soft: rgba(175, 82, 222, 0.13);
+  --color-teal: #0071a4;
+  --color-teal-soft: rgba(48, 176, 199, 0.15);
+  --color-gray-soft: rgba(142, 142, 147, 0.16);
+
+  --radius-card: 18px;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
+  --shadow-pop: 0 10px 40px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #000000;
+    --color-card: #1c1c1e;
+    --color-elevated: #2c2c2e;
+    --color-fill: rgba(118, 118, 128, 0.24);
+    --color-fill-2: rgba(118, 118, 128, 0.16);
+    --color-label: #f5f5f7;
+    --color-secondary: #a1a1a6;
+    --color-tertiary: #8d8d93;
+    --color-separator: rgba(84, 84, 88, 0.55);
+    --color-accent: #0a84ff;
+    --color-accent-hover: #409cff;
+    --color-accent-soft: rgba(10, 132, 255, 0.18);
+    --color-green: #30d158;
+    --color-green-soft: rgba(48, 209, 88, 0.16);
+    --color-orange: #ff9f0a;
+    --color-orange-soft: rgba(255, 159, 10, 0.16);
+    --color-red: #ff453a;
+    --color-red-soft: rgba(255, 69, 58, 0.16);
+    --color-purple: #bf5af2;
+    --color-purple-soft: rgba(191, 90, 242, 0.18);
+    --color-teal: #64d2ff;
+    --color-teal-soft: rgba(100, 210, 255, 0.16);
+    --color-gray-soft: rgba(142, 142, 147, 0.24);
+    --shadow-card: 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+    --shadow-pop: 0 10px 40px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+    color-scheme: dark;
+  }
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-label);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 14px;
+  letter-spacing: -0.006em;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+}
+
+*:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.card {
+  background: var(--color-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.material {
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+.large-title {
+  font-size: 32px;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.024em;
+}
+
+.input {
+  width: 100%;
+  background: var(--color-fill-2);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  color: var(--color-label);
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.input::placeholder {
+  color: var(--color-tertiary);
+}
+.input:focus {
+  outline: none;
+  background: var(--color-card);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+}
+textarea.input {
+  line-height: 1.5;
+  resize: vertical;
+}
+select.input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath stroke='%2386868b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m1 1 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 30px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.15s, opacity 0.15s, transform 0.05s;
+  cursor: pointer;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.btn-primary {
+  background: var(--color-accent);
+  color: white;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+.btn-secondary {
+  background: var(--color-fill);
+  color: var(--color-label);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-fill) 100%, var(--color-label) 6%);
+}
+.btn-plain {
+  color: var(--color-accent);
+  padding: 0 8px;
+}
+.btn-plain:hover:not(:disabled) {
+  background: var(--color-accent-soft);
+}
+.btn-danger {
+  background: var(--color-red-soft);
+  color: var(--color-red);
+}
+.btn-sm {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 12.5px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-secondary);
+  margin-bottom: 6px;
+  display: block;
+}
+
+.section-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.016em;
+}
+
+.hairline {
+  border-color: var(--color-separator);
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: var(--color-fill);
+  border-radius: 8px;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fade-up {
+  animation: fade-up 0.25s ease-out both;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.typing span {
+  animation: pulse-dot 1.2s infinite;
+}
+.typing span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.typing span:nth-child(3) {
+  animation-delay: 0.4s;
+}
