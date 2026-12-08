@@ -8,6 +8,7 @@ import { crawlSite } from "./enrich/crawl";
 import { hunterDomainSearch, hunterEnabled } from "./sources/hunter";
 import { placesEnabled, searchPlaces } from "./sources/places";
 import { geocode, searchOSM } from "./sources/osm";
+import { searchWeb } from "./sources/web";
 import { domainOf, isPlatformDomain, type RawBusiness } from "./sources/types";
 import { isFreeEmail, isRoleEmail, verifyEmail, verifyPhone } from "./verify";
 import { draftSequence, researchLead } from "./research";
@@ -101,6 +102,12 @@ async function findBusinesses(c: Campaign, want: number, log: (t: string) => Pro
     const { results, note } = await searchOSM(c.niche, c.location, want);
     results.forEach((r) => found.set(r.sourceId, r));
     await log(note);
+  }
+  // Maps miss online and B2B businesses (agencies, SaaS, creators…): top up from a web search.
+  if (found.size < want) {
+    const seen = new Set([...found.values()].map((b) => domainOf(b.website)).filter(Boolean));
+    const web = await searchWeb({ niche: c.niche, location: c.location, criteria: c.criteria, country: c.country }, want - found.size, log);
+    web.filter((b) => !seen.has(domainOf(b.website))).forEach((b) => found.set(`web:${b.sourceId}`, b));
   }
   return [...found.values()].filter((b) => !b.closed);
 }
@@ -440,6 +447,15 @@ export async function runProspectJob(jobId: string) {
     });
     await db.update(schema.campaigns).set({ status: "active" }).where(eq(schema.campaigns.id, campaign.id));
     await logActivity({ workspaceId: campaign.workspaceId, type: "system", summary: `${campaign.name}: ${qualified} qualified leads ready` });
+    if (campaign.autoEnrol) {
+      const { enrolLeads } = await import("./outreach");
+      const ready = await db
+        .select({ id: schema.leads.id })
+        .from(schema.leads)
+        .where(and(eq(schema.leads.campaignId, campaign.id), eq(schema.leads.stage, "qualified"), sql`${schema.leads.enrolledAt} is null`));
+      const n = await enrolLeads(ready.map((r) => r.id));
+      if (n) await log(`Autopilot: outreach started for ${n} leads.`);
+    }
   } catch (e) {
     await patchJob(jobId, { status: "failed", phase: "Failed", error: (e as Error).message }, { level: "error", text: (e as Error).message });
     const [job] = await db.select().from(schema.jobs).where(eq(schema.jobs.id, jobId));

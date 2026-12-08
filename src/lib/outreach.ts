@@ -5,7 +5,8 @@ import { getDb, schema } from "@/db";
 import type { Lead, Stage, Workspace } from "@/db/schema";
 import { logActivity } from "./activity";
 import { addBusinessDays } from "./prospect";
-import { classifyReply } from "./research";
+import { classifyReply, draftReply, writingLanguage } from "./research";
+import { aiProvider } from "./ai";
 import { getWorkspace } from "./workspace";
 
 /* ---------------- Email transport ---------------- */
@@ -253,7 +254,69 @@ export async function recordReply(leadId: string, text: string, from?: string, m
   } else if (!["replied", "meeting", "won"].includes(lead.stage)) {
     await setStage(leadId, "replied");
   }
+  // Answer anything that deserves an answer. It lands on Today as a draft to check; replies are never sent automatically.
+  if (aiProvider() && (!c || ["interested", "question", "referral", "other"].includes(c.intent))) {
+    await draftReplyFor(leadId, text).catch(() => null);
+  }
   return c;
+}
+
+/** Drafts the answer to a lead's latest reply and puts it on the Today queue. */
+export async function draftReplyFor(leadId: string, theirText?: string, instructions?: string) {
+  const db = await getDb();
+  const [lead] = await db.select().from(schema.leads).where(eq(schema.leads.id, leadId));
+  if (!lead) throw new Error("Lead not found");
+  const w = (await getWorkspace(lead.workspaceId))!;
+  if (!theirText) {
+    const [last] = await db
+      .select()
+      .from(schema.activities)
+      .where(and(eq(schema.activities.leadId, leadId), eq(schema.activities.type, "reply")))
+      .orderBy(sql`${schema.activities.createdAt} desc`)
+      .limit(1);
+    theirText = (last?.meta as { text?: string } | null)?.text;
+    if (!theirText) throw new Error("No reply logged for this lead yet. Paste their reply first.");
+  }
+  const [campaign] = lead.campaignId ? await db.select().from(schema.campaigns).where(eq(schema.campaigns.id, lead.campaignId)) : [];
+  const sent = await db
+    .select()
+    .from(schema.messages)
+    .where(and(eq(schema.messages.leadId, leadId), inArray(schema.messages.status, ["sent", "done"])))
+    .orderBy(schema.messages.step);
+  const contacts = await db.select().from(schema.contacts).where(eq(schema.contacts.leadId, leadId));
+  const primary = contacts.find((x) => x.isPrimary) ?? contacts[0];
+  const out = await draftReply({
+    workspace: w,
+    lead,
+    contactName: primary?.name,
+    theirReply: theirText,
+    thread: sent.map((m) => ({ channel: m.channel, subject: m.subject, body: m.body })),
+    language: campaign ? writingLanguage(campaign, lead) : "English",
+    instructions,
+  });
+  const lastSubject = [...sent].reverse().find((m) => m.subject)?.subject;
+  const step = Math.max(-1, ...(await db.select({ s: schema.messages.step }).from(schema.messages).where(eq(schema.messages.leadId, leadId))).map((r) => r.s)) + 1;
+  // Replace an earlier unsent answer instead of stacking them.
+  await db
+    .update(schema.messages)
+    .set({ status: "skipped", error: "Replaced by a newer reply draft" })
+    .where(and(eq(schema.messages.leadId, leadId), eq(schema.messages.status, "scheduled"), eq(schema.messages.day, -1)));
+  const [m] = await db
+    .insert(schema.messages)
+    .values({
+      leadId,
+      contactId: primary?.id ?? null,
+      step,
+      day: -1, // marks an answer to their reply rather than a sequence step
+      channel: "email",
+      subject: lastSubject ? (/^re:/i.test(lastSubject) ? lastSubject : `Re: ${lastSubject}`) : out.subject, // keep the thread
+      body: out.body,
+      status: "scheduled",
+      dueAt: new Date(),
+    })
+    .returning();
+  await logActivity({ workspaceId: lead.workspaceId, leadId, type: "system", summary: "Answer to their reply drafted — check it on Today" });
+  return m;
 }
 
 /* ---------------- Background work ---------------- */
@@ -276,6 +339,7 @@ export async function sendDueEmails() {
         eq(schema.messages.channel, "email"),
         lte(schema.messages.dueAt, new Date()),
         eq(schema.campaigns.autoSend, true),
+        gte(schema.messages.day, 0), // answers to replies are always checked by a person first
         inArray(schema.leads.stage, ["qualified", "contacted"]),
       ),
     )

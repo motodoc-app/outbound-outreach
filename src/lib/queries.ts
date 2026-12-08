@@ -118,7 +118,11 @@ export async function dueTasks(workspaceId: string, opts: { upcomingDays?: numbe
         eq(schema.leads.workspaceId, workspaceId),
         eq(schema.messages.status, "scheduled"),
         lte(schema.messages.dueAt, end),
-        inArray(schema.leads.stage, ["qualified", "contacted"]),
+        or(
+          inArray(schema.leads.stage, ["qualified", "contacted"]),
+          // answers to their replies stay on the queue while the conversation is open
+          and(eq(schema.messages.day, -1), inArray(schema.leads.stage, ["replied", "meeting"])),
+        ),
       ),
     )
     .orderBy(asc(schema.messages.dueAt), asc(schema.messages.channel))

@@ -25,7 +25,7 @@ export function BusinessForm({ w }: { w: Workspace }) {
   return (
     <form action={(f) => start(async () => void (await run(saveWorkspace(f))))} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Business name" name="name" def={w.name} />
+        <Field label="Workspace name" name="name" def={w.name} />
         <Field label="Website" name="website" def={w.website} placeholder="yourcompany.com" />
       </div>
       <Field label="What do you sell?" name="offer" def={w.offer} area={3} placeholder="e.g. Online booking and automatic SMS reminders for salons. €49/month, set up in a day." />

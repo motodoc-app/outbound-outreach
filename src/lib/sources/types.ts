@@ -1,5 +1,5 @@
 export type RawBusiness = {
-  source: "google_places" | "osm" | "manual" | "import";
+  source: "google_places" | "osm" | "web" | "manual" | "import";
   sourceId: string;
   name: string;
   website?: string | null;

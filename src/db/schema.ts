@@ -45,6 +45,7 @@ export const campaigns = pgTable("campaigns", {
   minScore: integer("min_score").notNull().default(60),
   sequence: jsonb("sequence").$type<SequenceStep[]>().notNull(),
   autoSend: boolean("auto_send").notNull().default(false),
+  autoEnrol: boolean("auto_enrol").notNull().default(false), // autopilot: start outreach as soon as a lead qualifies
   status: text("status").notNull().default("draft"), // draft | running | active | paused | done
   createdAt: createdAt(),
 });

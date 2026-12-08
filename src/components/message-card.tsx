@@ -87,11 +87,11 @@ export function MessageCard({
             {showLead ? (
               <Link href={`/leads/${m.leadId}`} className="truncate hover:text-[var(--color-accent)]">{lead.companyName}</Link>
             ) : (
-              meta.label
+              m.day === -1 ? "Answer to their reply" : meta.label
             )}
           </div>
           <div className="truncate text-[12.5px] text-[var(--color-secondary)]">
-            {showLead ? meta.label : `Step ${m.step + 1} · day ${m.day}`}
+            {m.day === -1 ? (showLead ? "Answer to their reply" : "Check, then send") : showLead ? meta.label : `Step ${m.step + 1} · day ${m.day}`}
             {to?.name ? ` · ${to.name}` : ""}
             {m.channel === "email" && to?.email ? ` · ${to.email}` : ""}
           </div>

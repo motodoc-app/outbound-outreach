@@ -25,6 +25,7 @@ export function CampaignSettings({ campaign: c, smtp }: { campaign: Campaign; sm
   const [seq, setSeq] = useState<SequenceStep[]>(c.sequence);
   const [pending, start] = useTransition();
   const [autoSend, setAutoSend] = useState(c.autoSend);
+  const [autoEnrol, setAutoEnrol] = useState(c.autoEnrol);
   const set = (i: number, p: Partial<SequenceStep>) => setSeq((s) => s.map((x, j) => (j === i ? { ...x, ...p } : x)));
 
   return (
@@ -81,11 +82,27 @@ export function CampaignSettings({ campaign: c, smtp }: { campaign: Campaign; sm
                   decisionMakers: String(f.get("decisionMakers") ?? ""),
                   language: String(f.get("language") ?? "auto"),
                   autoSend,
+                  autoEnrol,
                 }),
               );
             })
           }
         >
+          <label className="flex items-start justify-between gap-4">
+            <span>
+              <span className="block text-[14px] font-medium">Autopilot</span>
+              <span className="block text-[12.5px] text-[var(--color-secondary)]">Start follow-ups for every lead as soon as it qualifies.</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setAutoEnrol((v) => !v)}
+              className={`relative mt-0.5 h-[28px] w-[46px] shrink-0 rounded-full transition-colors ${autoEnrol ? "bg-[var(--color-green)]" : "bg-[var(--color-fill)]"}`}
+              aria-pressed={autoEnrol}
+              aria-label="Autopilot"
+            >
+              <span className={`absolute top-[2px] h-6 w-6 rounded-full bg-white shadow transition-all ${autoEnrol ? "left-[20px]" : "left-[2px]"}`} />
+            </button>
+          </label>
           <label className="flex items-start justify-between gap-4">
             <span>
               <span className="block text-[14px] font-medium">Send emails automatically</span>

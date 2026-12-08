@@ -13,9 +13,9 @@ export default async function Settings() {
   const ints = integrations();
   return (
     <>
-      <PageHeader title="Settings" subtitle="Your business profile drives every piece of research and every message." />
+      <PageHeader title="Settings" subtitle="What this workspace sells, and to whom, drives every piece of research and every message." />
       <div className="grid gap-4 lg:grid-cols-[1.25fr_1fr]">
-        <Card title={`Business · ${w.name}`}>
+        <Card title={`Workspace · ${w.name}`}>
           <BusinessForm w={w} />
         </Card>
         <div className="space-y-4">
@@ -47,7 +47,7 @@ export default async function Settings() {
             <SuppressionList items={supp.map((s) => ({ id: s.id, value: s.value, reason: s.reason }))} />
           </Card>
           {all.length > 1 && (
-            <Card title="Remove business">
+            <Card title="Remove workspace">
               <DangerZone name={w.name} />
             </Card>
           )}

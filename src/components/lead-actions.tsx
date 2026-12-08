@@ -81,7 +81,7 @@ export function LeadActions({ lead }: { lead: { id: string; stage: Stage; enroll
             go("reply", () => run(logReply(lead.id, String(f.get("text") ?? ""))));
           }}
         >
-          <textarea name="text" required rows={3} placeholder="Paste or summarise their reply. It stops the sequence and gets classified." className="input flex-1" />
+          <textarea name="text" required rows={3} placeholder="Paste or summarise their reply. It stops the sequence, gets classified, and an answer is drafted for you." className="input flex-1" />
           <button className="btn btn-primary self-end">Save</button>
         </form>
       )}

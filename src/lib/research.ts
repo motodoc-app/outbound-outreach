@@ -239,3 +239,33 @@ ${opts.current.body}
 Change request: ${opts.instructions}`,
   });
 }
+
+/** Writes the answer to a prospect's reply, using the thread so far and what we know about them. */
+export async function draftReply(opts: {
+  workspace: Workspace;
+  lead: Lead;
+  contactName?: string | null;
+  theirReply: string;
+  thread: { channel: Channel; subject: string | null; body: string }[];
+  language: string;
+  instructions?: string;
+}) {
+  const w = opts.workspace;
+  const r = opts.lead.research as Research | null;
+  return generateObject({
+    schema: z.object({ subject: z.string(), body: z.string() }),
+    effort: "medium",
+    system: `You answer replies to outbound sales emails for ${w.name}. Write in ${opts.language}. Tone: ${w.tone}.
+What we sell: ${w.offer}. Why it matters: ${w.valueProp || "n/a"}.
+Answer what they actually said: their question first, plainly and honestly. Never promise prices, features or results not stated above; if unsure, offer a short call.
+Move to one clear next step${w.calendarLink ? ` (booking link: ${w.calendarLink})` : " (suggest two times for a 15-minute call)"}.
+Plain text, under 120 words, no sign-off block (the signature is added). Subject: "Re: " + the original subject.`,
+    prompt: `Prospect: ${opts.lead.companyName}${opts.contactName ? `, contact ${opts.contactName}` : ""}. What we know: ${r?.summary ?? "n/a"}
+What we sent them:
+${opts.thread.map((m) => `[${m.channel}] ${m.subject ? `Subject: ${m.subject}\n` : ""}${m.body}`).join("\n---\n").slice(0, 6000)}
+
+Their reply:
+${opts.theirReply.slice(0, 4000)}
+${opts.instructions ? `\nExtra instructions: ${opts.instructions}` : ""}`,
+  });
+}

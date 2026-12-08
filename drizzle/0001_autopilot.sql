@@ -1,0 +1,1 @@
+ALTER TABLE "campaigns" ADD COLUMN "auto_enrol" boolean DEFAULT false NOT NULL;

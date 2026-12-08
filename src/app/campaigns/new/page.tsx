@@ -4,11 +4,13 @@ import { NicheField, SubmitButton } from "@/components/campaign-form";
 import { aiProvider } from "@/lib/ai";
 import { placesEnabled } from "@/lib/sources/places";
 import { currentWorkspace } from "@/lib/workspace";
+import { smtpEnabled } from "@/lib/outreach";
 import Link from "next/link";
 
 export default async function NewCampaign() {
   const w = await currentWorkspace();
   const ai = !!aiProvider();
+  const smtp = smtpEnabled();
   return (
     <>
       <PageHeader title="New campaign" subtitle="Pick a niche and a place. Leads are found, verified, researched and drafted automatically." />
@@ -47,6 +49,22 @@ export default async function NewCampaign() {
               <label className="label" htmlFor="criteria">Only include businesses that… (optional)</label>
               <textarea id="criteria" name="criteria" rows={2} className="input" placeholder="e.g. independent (not chains), 3+ staff, rating above 4.0, have a website" />
             </div>
+            <fieldset className="space-y-3 rounded-[14px] bg-[var(--color-fill-2)] p-4">
+              <label className="flex items-start gap-3">
+                <input type="checkbox" name="autopilot" defaultChecked className="mt-1 h-4 w-4 accent-[var(--color-accent)]" />
+                <span>
+                  <span className="block text-[14px] font-medium">Autopilot</span>
+                  <span className="block text-[12.5px] text-[var(--color-secondary)]">Start the follow-up sequence for every lead as soon as it qualifies. Replies stop it and get an answer drafted.</span>
+                </span>
+              </label>
+              <label className={`flex items-start gap-3 ${smtp ? "" : "opacity-50"}`}>
+                <input type="checkbox" name="autoSend" defaultChecked={smtp} disabled={!smtp} className="mt-1 h-4 w-4 accent-[var(--color-accent)]" />
+                <span>
+                  <span className="block text-[14px] font-medium">Send emails automatically</span>
+                  <span className="block text-[12.5px] text-[var(--color-secondary)]">{smtp ? "Due emails go out during working hours, within your daily limit." : "Connect your mailbox in Settings to turn this on."}</span>
+                </span>
+              </label>
+            </fieldset>
             <div className="flex items-center justify-between border-t hairline pt-5">
               <span className="text-[12.5px] text-[var(--color-tertiary)]">Runs in the background. You can leave this page.</span>
               <SubmitButton />
@@ -57,7 +75,7 @@ export default async function NewCampaign() {
           <Card title="What happens">
             <ol className="space-y-3 text-[13.5px] text-[var(--color-secondary)]">
               {[
-                ["Find", placesEnabled() ? "Google Maps + OpenStreetMap" : "OpenStreetMap (add Google Maps for more)"],
+                ["Find", `${placesEnabled() ? "Google Maps + OpenStreetMap" : "OpenStreetMap"}${ai ? " + web search" : ""}`],
                 ["Enrich", "Website, emails, phones, LinkedIn, socials"],
                 ["Verify", "Mail servers, mailbox checks, phone numbers"],
                 ["Research", ai ? "What they do, fit score, personal hooks" : "Needs an AI key"],

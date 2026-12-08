@@ -9,11 +9,12 @@ import { cx } from "./ui";
 type Msg = { id: string; role: "user" | "assistant"; content: string; actions: { tool: string; summary: string }[] };
 
 const STARTERS = [
-  "Find 25 law firms in Helsinki and write outreach for them",
+  "New workspace: I sell content writing to law firms. Find 30 in Germany and run outreach on autopilot",
+  "Set up a separate workspace for car repair garages in Tampere, Finland, 25 leads",
   "What do I need to do today?",
+  "Who replied? Draft answers for them",
   "Summarise how my pipeline is doing this month",
   "Which leads have the highest score but haven't been contacted?",
-  "Mark the lead I met with yesterday as won for €2,400",
   "Rewrite the first email for my top lead to be shorter",
 ];
 
@@ -93,7 +94,7 @@ export function Chat({ initial, autoAsk, configured }: { initial: Msg[]; autoAsk
               <Sparkles size={22} />
             </div>
             <div className="text-[20px] font-semibold tracking-[-0.015em]">What should we work on?</div>
-            <p className="mt-1.5 text-[14px] text-[var(--color-secondary)]">I can see your leads, campaigns and tasks, and I can make changes for you.</p>
+            <p className="mt-1.5 text-[14px] text-[var(--color-secondary)]">Describe who you want to reach and what you sell. I set up the workspace, find and verify the leads, research them, write the outreach and run the follow-ups.</p>
             <div className="mt-6 grid gap-2 sm:grid-cols-2">
               {STARTERS.map((s) => (
                 <button key={s} onClick={() => ask(s)} className="rounded-[12px] bg-[var(--color-fill-2)] px-3.5 py-2.5 text-left text-[13.5px] hover:bg-[var(--color-fill)]">

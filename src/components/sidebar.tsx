@@ -43,7 +43,7 @@ export function Sidebar({ workspaces, current, dueCount }: { workspaces: { id: s
               {cur?.name.slice(0, 1).toUpperCase()}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] text-[var(--color-tertiary)]">Business</span>
+              <span className="block text-[11px] text-[var(--color-tertiary)]">Workspace</span>
               <span className="block truncate text-[13.5px] font-medium">{pending ? "Switching…" : cur?.name}</span>
             </span>
             <ChevronsUpDown size={14} className="text-[var(--color-tertiary)]" />
@@ -66,12 +66,12 @@ export function Sidebar({ workspaces, current, dueCount }: { workspaces: { id: s
               <div className="my-1 border-t hairline" />
               <button
                 onClick={() => {
-                  const name = prompt("Name of the business you're doing outreach for");
+                  const name = prompt("Name this workspace, e.g. \"Law firms · Germany\"");
                   if (name) start(() => createWorkspace(name));
                 }}
                 className="flex w-full items-center gap-2 rounded-[9px] px-2.5 py-2 text-left text-[13.5px] text-[var(--color-accent)] hover:bg-[var(--color-fill-2)]"
               >
-                <Plus size={14} /> New business
+                <Plus size={14} /> New workspace
               </button>
             </div>
           )}

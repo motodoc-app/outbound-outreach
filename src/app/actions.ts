@@ -8,7 +8,7 @@ import { getDb, schema } from "@/db";
 import { CHANNELS, type Channel, type SequenceStep, type Stage } from "@/db/schema";
 import { currentWorkspace, DEFAULT_SEQUENCE, WS_COOKIE } from "@/lib/workspace";
 import { enrichLead, startProspecting, writeDrafts } from "@/lib/prospect";
-import { completeTouch, enrolLeads, recordReply, sendEmailMessage, setStage, skipTouch, snoozeTouch } from "@/lib/outreach";
+import { completeTouch, enrolLeads, recordReply, sendEmailMessage, setStage, skipTouch, smtpEnabled, snoozeTouch } from "@/lib/outreach";
 import { addDecisionMaker, chat } from "@/lib/agent";
 import { rewriteMessage, writingLanguage } from "@/lib/research";
 import { logActivity } from "@/lib/activity";
@@ -92,6 +92,8 @@ export async function createCampaign(form: FormData) {
       language: s(form, "language") || "auto",
       minScore: Number(s(form, "minScore")) || 60,
       sequence: DEFAULT_SEQUENCE,
+      autoEnrol: form.get("autopilot") === "on",
+      autoSend: form.get("autoSend") === "on" && smtpEnabled(),
     })
     .returning();
   await startProspecting(c.id);
@@ -109,7 +111,7 @@ export async function runCampaign(campaignId: string): Promise<Result> {
 }
 
 export async function updateCampaign(campaignId: string, patch: {
-  targetCount?: number; minScore?: number; autoSend?: boolean; criteria?: string; decisionMakers?: string; language?: string; sequence?: SequenceStep[]; status?: string;
+  targetCount?: number; minScore?: number; autoSend?: boolean; autoEnrol?: boolean; criteria?: string; decisionMakers?: string; language?: string; sequence?: SequenceStep[]; status?: string;
 }): Promise<Result> {
   try {
     const db = await getDb();
@@ -120,8 +122,13 @@ export async function updateCampaign(campaignId: string, patch: {
         .sort((a, b) => a.day - b.day);
     }
     await db.update(schema.campaigns).set(patch).where(eq(schema.campaigns.id, campaignId));
+    let started = 0;
+    if (patch.autoEnrol) {
+      const ready = await db.select({ id: schema.leads.id }).from(schema.leads).where(and(eq(schema.leads.campaignId, campaignId), eq(schema.leads.stage, "qualified")));
+      started = await enrolLeads(ready.map((r) => r.id));
+    }
     refresh();
-    return { ok: true, message: "Saved" };
+    return { ok: true, message: started ? `Saved · outreach started for ${started} leads` : "Saved" };
   } catch (e) {
     return fail(e);
   }
@@ -373,8 +380,13 @@ export async function sendChat(text: string): Promise<{ ok: true } | { ok: false
       .orderBy(desc(schema.chatMessages.createdAt))
       .limit(20);
     const history = past.reverse().map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
-    const { text: reply, actions } = await chat(w, history);
+    const { text: reply, actions, workspace: now } = await chat(w, history);
     await db.insert(schema.chatMessages).values({ workspaceId: w.id, role: "assistant", content: reply, actions });
+    if (now.id !== w.id) {
+      // The assistant moved to another workspace: carry this exchange over so the conversation continues there.
+      await db.insert(schema.chatMessages).values({ workspaceId: now.id, role: "user", content: t });
+      await db.insert(schema.chatMessages).values({ workspaceId: now.id, role: "assistant", content: reply, actions });
+    }
     refresh();
     return { ok: true };
   } catch (e) {

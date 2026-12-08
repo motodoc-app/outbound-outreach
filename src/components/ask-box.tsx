@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowUp, Sparkles } from "lucide-react";
 
-export function AskBox({ placeholder = "Ask or tell the assistant… e.g. “Find 40 hair salons in Tampere” or “Who should I call today?”" }: { placeholder?: string }) {
+export function AskBox({ placeholder = "Describe what you want… e.g. “Find 30 law firms in Germany for my content service and start outreach”" }: { placeholder?: string }) {
   const [q, setQ] = useState("");
   const router = useRouter();
   return (
