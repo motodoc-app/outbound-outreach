@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Loader2, X } from "lucide-react";
 import type { Workspace } from "@/db/schema";
-import { addSuppression, deleteWorkspace, removeSuppression, saveWorkspace } from "@/app/actions";
+import { addSuppression, deleteWorkspace, removeSuppression, saveWorkspace, testMailboxAction } from "@/app/actions";
 import { run } from "./toast";
 
 function Field({ label, name, def, area, placeholder, type = "text", hint }: { label: string; name: string; def?: string | number | null; area?: number; placeholder?: string; type?: string; hint?: string }) {
@@ -100,5 +100,14 @@ export function DangerZone({ name }: { name: string }) {
         Delete
       </button>
     </div>
+  );
+}
+
+export function TestMailbox() {
+  const [pending, start] = useTransition();
+  return (
+    <button className="btn btn-secondary btn-sm mt-2" disabled={pending} onClick={() => start(async () => { await run(testMailboxAction()); })}>
+      {pending && <Loader2 size={13} className="animate-spin" />} {pending ? "Testing…" : "Send a test email"}
+    </button>
   );
 }

@@ -8,7 +8,7 @@ import { getDb, schema } from "@/db";
 import { CHANNELS, type Channel, type SequenceStep, type Stage } from "@/db/schema";
 import { currentWorkspace, DEFAULT_SEQUENCE, WS_COOKIE } from "@/lib/workspace";
 import { enrichLead, startProspecting, writeDrafts } from "@/lib/prospect";
-import { completeTouch, enrolLeads, recordReply, sendEmailMessage, setStage, skipTouch, smtpEnabled, snoozeTouch } from "@/lib/outreach";
+import { completeTouch, enrolLeads, recordReply, sendEmailMessage, setStage, skipTouch, smtpEnabled, snoozeTouch, testMailbox } from "@/lib/outreach";
 import { addDecisionMaker, chat } from "@/lib/agent";
 import { rewriteMessage, writingLanguage } from "@/lib/research";
 import { logActivity } from "@/lib/activity";
@@ -408,4 +408,10 @@ export async function chatHistory() {
   const db = await getDb();
   const w = await currentWorkspace();
   return db.select().from(schema.chatMessages).where(eq(schema.chatMessages.workspaceId, w.id)).orderBy(asc(schema.chatMessages.createdAt)).limit(100);
+}
+
+export async function testMailboxAction(): Promise<Result> {
+  const r = await testMailbox();
+  if (r.ok) return { ok: true, message: `Mailbox works: test email sent to ${process.env.SMTP_USER}, replies can be read.` };
+  return { ok: false, error: `Sending: ${r.smtp === "ok" ? r.sent : r.smtp} · Reading replies: ${r.imap}` };
 }

@@ -403,3 +403,46 @@ export async function checkReplies() {
   }
   return found;
 }
+
+/** Checks the mailbox end to end: SMTP login, a real test email to yourself, and IMAP login. */
+export async function testMailbox(to?: string) {
+  const out: { smtp: string; sent: string; imap: string; ok: boolean } = { smtp: "not configured", sent: "skipped", imap: "skipped", ok: false };
+  if (!smtpEnabled()) return out;
+  const timeout = <T,>(p: Promise<T>, ms = 20000) =>
+    Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error(`no answer after ${ms / 1000}s (the host may block mail ports)`)), ms))]);
+  try {
+    await timeout(mailer().verify());
+    out.smtp = "ok";
+    const target = to || process.env.SMTP_USER!;
+    await timeout(
+      mailer().sendMail({
+        from: process.env.SMTP_FROM || process.env.SMTP_USER,
+        to: target,
+        subject: "Outbound: mailbox test",
+        text: "This is a test from your Outbound CRM. Sending works.",
+      }),
+    );
+    out.sent = `ok (to ${target})`;
+  } catch (e) {
+    if (out.smtp !== "ok") out.smtp = `failed: ${(e as Error).message}`;
+    else out.sent = `failed: ${(e as Error).message}`;
+  }
+  try {
+    const { ImapFlow } = await import("imapflow");
+    const client = new ImapFlow({
+      host: process.env.IMAP_HOST || process.env.SMTP_HOST!.replace(/^smtp\./, "imap."),
+      port: Number(process.env.IMAP_PORT || 993),
+      secure: true,
+      auth: { user: process.env.SMTP_USER!, pass: process.env.SMTP_PASS! },
+      logger: false,
+    });
+    await timeout(client.connect());
+    await client.logout();
+    out.imap = "ok";
+  } catch (e) {
+    const x = e as Error & { responseText?: string; authenticationFailed?: boolean };
+    out.imap = `failed: ${x.authenticationFailed ? "Gmail rejected the login (check the app password)" : x.message}${x.responseText ? ` (${x.responseText})` : ""}`;
+  }
+  out.ok = out.smtp === "ok" && out.sent.startsWith("ok") && out.imap === "ok";
+  return out;
+}

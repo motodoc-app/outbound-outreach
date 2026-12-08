@@ -4,7 +4,7 @@ import { getDb, schema } from "@/db";
 import { currentWorkspace, listWorkspaces } from "@/lib/workspace";
 import { integrations } from "@/lib/integrations";
 import { Badge, Card, PageHeader } from "@/components/ui";
-import { BusinessForm, DangerZone, SuppressionList } from "@/components/settings-forms";
+import { BusinessForm, DangerZone, SuppressionList, TestMailbox } from "@/components/settings-forms";
 
 export default async function Settings() {
   const [w, all] = await Promise.all([currentWorkspace(), listWorkspaces()]);
@@ -34,12 +34,13 @@ export default async function Settings() {
                     </div>
                     <p className="mt-0.5 text-[var(--color-secondary)]">{i.what}</p>
                     {!i.connected && <p className="mt-1 text-[12.5px] text-[var(--color-tertiary)]">{i.how}</p>}
+                    {i.key === "smtp" && i.connected && <TestMailbox />}
                   </div>
                 </li>
               ))}
             </ul>
             <p className="mt-5 rounded-[12px] bg-[var(--color-fill-2)] px-3.5 py-2.5 text-[12.5px] text-[var(--color-secondary)]">
-              Keys live in the <code className="font-mono">.env</code> file next to the app (see <code className="font-mono">.env.example</code>). Restart after changing them.
+              Keys live in the app's environment variables (Railway → Variables when hosted, or the <code className="font-mono">.env</code> file locally). Redeploy after changing them.
               LinkedIn has no outreach API, so LinkedIn steps open the profile with the message copied for you.
             </p>
           </Card>
