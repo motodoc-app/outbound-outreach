@@ -84,7 +84,7 @@ opens the profile so you can send it. SMS and WhatsApp work the same way through
 
 ## Deploying
 
-Outbound runs on any Node host that stays up, such as Railway, Render, Fly.io or a VPS. Use
+Set `APP_PASSWORD` (and optionally `APP_USER`) before putting it online: anyone with the link could otherwise read your leads and spend your AI credit. Outbound runs on any Node host that stays up, such as Railway, Render, Fly.io or a VPS. Use
 `npm run build && npm start` with `DATABASE_URL` pointing at Supabase. The background scheduler
 (sending and reply checks) starts with the server.
 
